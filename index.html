@@ -107,6 +107,15 @@
   .msg-txt{font-size:1.05rem}
   .err{font-weight:600}
   .ok-msg{font-size:1.1rem}
+  .pago-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .pago-mes{font-size:1.2rem;font-weight:800}
+  nav.tabs{scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .scroll{scrollbar-width:thin}
+  .fx{overflow-wrap:anywhere}
+  .fx-top{flex-wrap:wrap}
+  .fx-top strong{min-width:0}
+  .wrap{overflow-x:hidden}
   ::placeholder{color:var(--muted);opacity:.75}
 </style>
 </head>
@@ -328,20 +337,20 @@
   function vistaHistorial(){
     var d = datos;
     if (!d.expensas.length) return vacio("Sin movimientos.");
-    var tbody = el("tbody");
+    var lista = el("div");
     d.expensas.forEach(function(e){
-      tbody.appendChild(el("tr",{},[
-        el("td",{text:mes(e.periodo)}),
-        el("td",{"class":"num",text:$$(e.monto)}),
-        el("td",{"class":"num",text:$$(e.pagado)}),
-        el("td",{},[pill(e), el("div",{"class":"small muted",text:e.fecha_pago ? fecha(e.fecha_pago) : ""}),
-                    e.recibo ? el("div",{"class":"small muted",text:"Recibo "+e.recibo}) : null])
+      lista.appendChild(el("div",{"class":"card pago"},[
+        el("div",{"class":"pago-top"},[
+          el("strong",{"class":"pago-mes",text:mes(e.periodo)}),
+          pill(e)
+        ]),
+        el("div",{"class":"row"},[el("span",{text:"Expensa"}),el("span",{"class":"v",text:$$(e.monto)})]),
+        el("div",{"class":"row"},[el("span",{text:"Pagado"}),el("span",{"class":"v",text:$$(e.pagado)})]),
+        e.fecha_pago ? el("div",{"class":"small muted",style:"margin-top:6px",text:"Fecha de pago: "+fecha(e.fecha_pago)}) : null,
+        e.recibo ? el("div",{"class":"small muted",text:"Recibo "+e.recibo}) : null
       ]));
     });
-    return el("div",{"class":"card scroll"},[el("table",{},[
-      el("thead",{},[el("tr",{},[el("th",{text:"Período"}),el("th",{"class":"num",text:"Expensa"}),el("th",{"class":"num",text:"Pagado"}),el("th",{text:"Estado"})])]),
-      tbody
-    ])]);
+    return lista;
   }
 
   function vistaDeudas(){
