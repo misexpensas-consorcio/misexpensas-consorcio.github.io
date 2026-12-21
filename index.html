@@ -427,16 +427,16 @@
       var ordNetas = (+f.expensas_ordinarias||0) - (apartada ? reserva : 0);
       var si = +f.saldo_inicial||0;
       var ing = (si>0?si:0) + ordNetas + reserva + (+f.deudas_convenios||0) + (+f.otros_ingresos||0);
-      var egr = (si<0?-si:0) + totalGastos + (apartada ? reserva : 0);
+      var egr = (si<0?-si:0) + totalGastos;
       // Si la administración informó el resultado, lo que falte (p. ej. expensas extraordinarias) se muestra aparte
-      var extra = (f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) - (ing - egr) : 0;
+      // (las publicaciones viejas descontaban la reserva como salida: se ignoran y se calcula acá)
+      var extra = (!apartada && f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) - (ing - egr) : 0;
       add("Saldo inicial", si>0?si:0, si<0?-si:0);
       add(reserva>0 ? "Expensas ordinarias cobradas (sin fondo de reserva)" : "Expensas ordinarias cobradas", ordNetas);
       if (reserva>0) add("Fondo de reserva", reserva);
       add("Deudas y convenios cobrados", +f.deudas_convenios||0);
       if (Number(f.otros_ingresos)>0) add("Otros ingresos", +f.otros_ingresos);
       if (extra>0.005) add("Expensas extraordinarias y otros ingresos", extra);
-      if (apartada && reserva>0) add("Fondo de reserva apartado", 0, reserva);
     }
     egresos.forEach(function(x){
       add((x.rubro||"Sin rubro") + ": " + [x.proveedor, x.concepto].filter(Boolean).join(" - ") + (x.numero ? " ("+x.numero+")" : ""), 0, Number(x.monto)||0);
@@ -455,7 +455,7 @@
         el("td",{"class":"lg-n lg-res","data-l":"Resultado",text:nm(saldo)})
       ]));
     });
-    var res = (f && f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) : saldo;
+    var res = (f && f.reserva_apartada!==true && f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) : saldo;
     tbody.appendChild(el("tr",{"class":"lg-total "+(res>=0?"pos":"neg")},[
       el("td",{"class":"lg-det",text:"TOTALES / RESULTADO"}),
       el("td",{"class":"lg-n","data-l":"Ingresos",text:nm(tIng)}),
