@@ -7,13 +7,13 @@
 <title>Mis Expensas</title>
 <style>
   :root{
-    --bg:#f4f6f8; --card:#ffffff; --ink:#18222d; --muted:#5d6b7a; --line:#e2e7ec;
+    --bg:#f4f6f8; --card:#ffffff; --ink:#18222d; --muted:#3d4a57; --line:#cfd7de;
     --brand:#1f6f5c; --brand-ink:#ffffff; --ok:#1b7a43; --ok-bg:#e3f4ea;
     --warn:#9a5b00; --warn-bg:#fff1d6; --bad:#b3261e; --bad-bg:#fde7e5;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0f1519; --card:#182128; --ink:#e8eef3; --muted:#93a3b1; --line:#27333c;
+      --bg:#0f1519; --card:#182128; --ink:#e8eef3; --muted:#bccad6; --line:#3a4a56;
       --brand:#4cc2a3; --brand-ink:#08201a; --ok:#6fd49b; --ok-bg:#16301f;
       --warn:#f1c066; --warn-bg:#3a2c10; --bad:#ff9a92; --bad-bg:#3a1916;
     }
@@ -78,6 +78,36 @@
   .campo{margin-bottom:14px}
   .ok-msg{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-weight:600}
   .stat .v2{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* ---- Más fuerte y legible ---- */
+  body{font-size:17px;line-height:1.5}
+  .muted{font-weight:500}
+  .small{font-size:.95rem}
+  header.top h1{font-size:1.5rem;font-weight:800}
+  .login h1{font-size:1.7rem;font-weight:800}
+  .card > strong{display:block;font-size:1.3rem;font-weight:800;margin-bottom:6px}
+  .fx-top strong{font-size:1.1rem;font-weight:800}
+  label{font-weight:700;font-size:1.05rem}
+  th{font-size:.9rem;color:var(--ink);font-weight:800}
+  td{font-size:1rem}
+  button,.btn{font-weight:700;font-size:1.05rem}
+  nav.tabs button{font-size:1rem;font-weight:700;padding:11px 16px}
+  .hero .label{font-size:1rem;font-weight:600}
+  .hero .amount{font-size:2.7rem;font-weight:800}
+  .row{font-size:1.05rem}
+  .row .v{font-weight:700}
+  .row.total{font-size:1.2rem;font-weight:800}
+  .stat .v2{font-size:1.4rem;font-weight:800}
+  .pill{font-size:.95rem;font-weight:800;padding:5px 13px}
+  .pill.grande{font-size:1.25rem;font-weight:900;padding:9px 22px;border:3px solid currentColor;letter-spacing:.02em;text-transform:uppercase}
+  .estado-linea{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+  .estado-linea .et{font-size:1rem;font-weight:700;color:var(--muted)}
+  .rec-detalle{font-size:1.15rem;font-weight:600;margin:8px 0}
+  .msg-aut{font-size:1rem;font-weight:800}
+  .msg-txt{font-size:1.05rem}
+  .err{font-weight:600}
+  .ok-msg{font-size:1.1rem}
+  ::placeholder{color:var(--muted);opacity:.75}
 </style>
 </head>
 <body>
@@ -445,18 +475,19 @@
     var cls = est==="Resuelto" ? "ok" : (est==="En gestión" ? "warn" : "bad");
     var cuando = function(x){ return new Date(x).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); };
     var caja = el("div",{"class":"card",style:"margin:12px 0 0;background:var(--bg)"},[
-      el("div",{style:"display:flex;justify-content:space-between;gap:8px;align-items:center"},[
-        el("span",{"class":"small muted",text:new Date(r.creado).toLocaleDateString("es-AR")+" · "+(r.tipo||"")}),
-        el("span",{"class":"pill "+cls,text:est})
+      el("div",{"class":"small muted",style:"font-weight:700",text:new Date(r.creado).toLocaleDateString("es-AR")+" · "+(r.tipo||"")}),
+      el("div",{"class":"estado-linea"},[
+        el("span",{"class":"et",text:"Estado:"}),
+        el("span",{"class":"pill grande "+cls,text:est})
       ]),
-      el("div",{style:"margin:6px 0",text:r.detalle}),
+      el("div",{"class":"rec-detalle",text:r.detalle}),
       el("div",{"class":"small muted",text:"Enviado por "+r.soy+" "+r.nombre})
     ]);
     (r.mensajes||[]).forEach(function(m){
       var admin = m.autor==="Administración";
       caja.appendChild(el("div",{style:"margin-top:10px;padding:10px 12px;border-radius:10px;background:"+(admin?"var(--ok-bg)":"var(--card)")+";border:1px solid var(--line)"},[
-        el("div",{"class":"small",style:"font-weight:700",text:(admin?"Administración":"Vos")+" · "+cuando(m.creado)}),
-        el("div",{text:m.texto})
+        el("div",{"class":"msg-aut",text:(admin?"Administración":"Vos")+" · "+cuando(m.creado)}),
+        el("div",{"class":"msg-txt",text:m.texto})
       ]));
     });
     var caja2 = el("textarea",{maxlength:"2000",style:"min-height:70px;margin-top:12px",placeholder:"Escribí tu respuesta a la administración"});
