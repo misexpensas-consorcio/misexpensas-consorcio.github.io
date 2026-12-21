@@ -196,7 +196,7 @@
     if (e.vencimiento && e.vencimiento < hoy) return {txt:"Vencida", cls:"bad", debe:debe};
     return {txt:(Number(e.pagado)>0 ? "Pago parcial" : "Pendiente"), cls:"warn", debe:debe};
   }
-  function pill(e){ var s = estado(e); return el("span",{"class":"pill "+s.cls,text:s.txt}); }
+  function pill(e){ var s = estado(e); return el("span",{"class":"pill grande "+s.cls,text:s.txt}); }
   function row(k, v, cls){ return el("div",{"class":"row "+(cls||"")},[el("span",{text:k}), el("span",{"class":"v",text:v})]); }
   function vacio(t){ return el("p",{"class":"muted",text:t}); }
 
