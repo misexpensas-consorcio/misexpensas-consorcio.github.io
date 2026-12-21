@@ -119,6 +119,35 @@
   .donde{margin-top:4px}
   #donde-cons{font-size:1.1rem;font-weight:800;color:var(--ink)}
   #donde-uni{font-size:1.1rem;font-weight:700;color:var(--brand)}
+  .ledger-wrap{padding:6px}
+  table.ledger{table-layout:fixed;width:100%}
+  .ledger th{background:#1b2a41;color:#fff;font-size:.78rem;padding:9px 4px;text-align:left}
+  .ledger th.lg-n{text-align:right}
+  .ledger td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.82rem}
+  .ledger col,.ledger th:first-child,.ledger td:first-child{width:34%}
+  .ledger .lg-det{overflow-wrap:anywhere;font-weight:600}
+  .ledger .lg-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.8rem}
+  .ledger .lg-ing{color:#1d7a46;font-weight:700}
+  .ledger .lg-egr{color:#b3261e;font-weight:700}
+  .ledger .lg-res{font-weight:800}
+  .ledger tr.lg-total td{font-weight:900;font-size:.85rem;border-top:3px solid #1b2a41;background:#eaf6ee}
+  .ledger tr.lg-total.neg td{background:#fdecea}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ledger tr.lg-total td{background:#1d3a2b}}
+  @media (max-width:640px){
+    .ledger,.ledger tbody{display:block}
+    .ledger thead{display:none}
+    .ledger tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 6px;padding:10px 6px;border-bottom:1px solid var(--line)}
+    .ledger td{display:block;border:0;padding:0}
+    .ledger td.lg-det{grid-column:1/-1;font-size:.95rem;margin-bottom:6px}
+    .ledger td.lg-n{font-size:.92rem;text-align:left}
+    .ledger td.lg-n::before{display:block;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;content:attr(data-l)}
+    .ledger td:first-child{width:auto}
+    .ledger tr.lg-total{border-top:3px solid #1b2a41;background:#eaf6ee}
+    .ledger tr.lg-total.neg{background:#fdecea}
+    .ledger tr{box-sizing:border-box;width:100%}
+    .ledger td{min-width:0}
+    .ledger tr.lg-total td{border:0;background:none;font-size:.92rem}
+  }
   ::placeholder{color:var(--muted);opacity:.75}
 </style>
 </head>
@@ -388,38 +417,61 @@
     var f = d.fondos.filter(function(x){return x.periodo===periodoFondo;})[0];
     var egresos = d.facturas.filter(function(x){return x.periodo===periodoFondo;});
     var nodo = el("div",{},[selectorPeriodo(ps, render)]);
-    var c = el("div",{"class":"card"},[el("strong",{text:"Entradas"})]);
-    var entradas = 0, formatoViejo = false;
+
+    var filas = [];
+    function add(t, ing, egr){ filas.push({t:t, ing:ing||0, egr:egr||0}); }
+    var totalGastos = egresos.reduce(function(a,x){ return a + (Number(x.monto)||0); }, 0);
     if (f){
-      // El fondo de reserva es un INGRESO: sale del total de expensas ordinarias cobradas.
-      // Publicaciones viejas guardaban el total completo y restaban la reserva como salida.
-      formatoViejo = f.reserva_apartada === true;
+      var apartada = f.reserva_apartada === true;
       var reserva = +f.fondo_reserva||0;
-      var ordNetas = (+f.expensas_ordinarias||0) - (formatoViejo ? reserva : 0);
-      c.appendChild(row("Saldo inicial", $$(f.saldo_inicial)));
-      c.appendChild(row(reserva>0 ? "Expensas ordinarias cobradas (sin fondo de reserva)" : "Expensas ordinarias cobradas", $$(ordNetas)));
-      if (reserva>0) c.appendChild(row("Fondo de reserva", $$(reserva)));
-      c.appendChild(row("Deudas y convenios cobrados", $$(f.deudas_convenios)));
-      if (Number(f.otros_ingresos)>0) c.appendChild(row("Otros ingresos", $$(f.otros_ingresos)));
-      entradas = (+f.saldo_inicial||0)+ordNetas+reserva+(+f.deudas_convenios||0)+(+f.otros_ingresos||0);
-      c.appendChild(row("Total entradas", $$(entradas), "total"));
-    } else c.appendChild(vacio("Sin datos de entradas para este período."));
-    nodo.appendChild(c);
-
-    var g = el("div",{"class":"card"},[el("strong",{text:"Salidas"})]);
-    var totalEg = 0;
-    if (!egresos.length) g.appendChild(vacio("Sin egresos cargados."));
-    egresos.forEach(function(x){
-      totalEg += Number(x.monto)||0;
-      g.appendChild(row((x.rubro||"Sin rubro") + (x.concepto ? " · "+x.concepto : ""), $$(x.monto)));
-    });
-    if (egresos.length) g.appendChild(row("Total salidas", $$(totalEg), "total"));
-    nodo.appendChild(g);
-
-    if (f){
-      var res = (!formatoViejo && f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) : entradas - totalEg;
-      nodo.appendChild(el("div",{"class":"card"},[row("Resultado del período", $$(res), "total")]));
+      var ordNetas = (+f.expensas_ordinarias||0) - (apartada ? reserva : 0);
+      var si = +f.saldo_inicial||0;
+      var ing = (si>0?si:0) + ordNetas + reserva + (+f.deudas_convenios||0) + (+f.otros_ingresos||0);
+      var egr = (si<0?-si:0) + totalGastos + (apartada ? reserva : 0);
+      // Si la administración informó el resultado, lo que falte (p. ej. expensas extraordinarias) se muestra aparte
+      var extra = (f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) - (ing - egr) : 0;
+      add("Saldo inicial", si>0?si:0, si<0?-si:0);
+      add(reserva>0 ? "Expensas ordinarias cobradas (sin fondo de reserva)" : "Expensas ordinarias cobradas", ordNetas);
+      if (reserva>0) add("Fondo de reserva", reserva);
+      add("Deudas y convenios cobrados", +f.deudas_convenios||0);
+      if (Number(f.otros_ingresos)>0) add("Otros ingresos", +f.otros_ingresos);
+      if (extra>0.005) add("Expensas extraordinarias y otros ingresos", extra);
+      if (apartada && reserva>0) add("Fondo de reserva apartado", 0, reserva);
     }
+    egresos.forEach(function(x){
+      add((x.rubro||"Sin rubro") + ": " + [x.proveedor, x.concepto].filter(Boolean).join(" - ") + (x.numero ? " ("+x.numero+")" : ""), 0, Number(x.monto)||0);
+    });
+    if (!f && !egresos.length) return vacio("Sin movimientos en este período.");
+
+    var saldo = 0, tIng = 0, tEgr = 0;
+    var nm = function(n){ return money.format(Number(n)||0).replace(/^\$\s?/,""); };
+    var tbody = el("tbody");
+    filas.forEach(function(r){
+      saldo += r.ing - r.egr; tIng += r.ing; tEgr += r.egr;
+      tbody.appendChild(el("tr",{},[
+        el("td",{"class":"lg-det",text:r.t}),
+        el("td",{"class":"lg-n lg-ing","data-l":"Ingreso",text:r.ing>0?nm(r.ing):"-"}),
+        el("td",{"class":"lg-n lg-egr","data-l":"Egreso",text:r.egr>0?nm(r.egr):"-"}),
+        el("td",{"class":"lg-n lg-res","data-l":"Resultado",text:nm(saldo)})
+      ]));
+    });
+    var res = (f && f.resultado!==null && f.resultado!==undefined) ? Number(f.resultado) : saldo;
+    tbody.appendChild(el("tr",{"class":"lg-total "+(res>=0?"pos":"neg")},[
+      el("td",{"class":"lg-det",text:"TOTALES / RESULTADO"}),
+      el("td",{"class":"lg-n","data-l":"Ingresos",text:nm(tIng)}),
+      el("td",{"class":"lg-n","data-l":"Egresos",text:nm(tEgr)}),
+      el("td",{"class":"lg-n","data-l":"Resultado",text:nm(res)})
+    ]));
+    var tabla = el("table",{"class":"ledger"},[
+      el("thead",{},[el("tr",{},[
+        el("th",{text:"Detalle"}),
+        el("th",{"class":"lg-n",text:"Ingresos $"}),
+        el("th",{"class":"lg-n",text:"Egresos $"}),
+        el("th",{"class":"lg-n",text:"Resultado $"})
+      ])]),
+      tbody
+    ]);
+    nodo.appendChild(el("div",{"class":"card ledger-wrap"},[tabla]));
     return nodo;
   }
 
