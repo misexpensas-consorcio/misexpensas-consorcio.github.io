@@ -116,6 +116,9 @@
   .fx-top{flex-wrap:wrap}
   .fx-top strong{min-width:0}
   .wrap{overflow-x:hidden}
+  .donde{margin-top:4px}
+  #donde-cons{font-size:1.1rem;font-weight:800;color:var(--ink)}
+  #donde-uni{font-size:1.1rem;font-weight:700;color:var(--brand)}
   ::placeholder{color:var(--muted);opacity:.75}
 </style>
 </head>
@@ -142,7 +145,7 @@
     <header class="top">
       <div>
         <h1 id="quien"></h1>
-        <div class="muted small" id="donde"></div>
+        <div class="donde" id="donde"><div id="donde-cons"></div><div id="donde-uni"></div></div>
       </div>
       <button class="ghost" id="salir">Salir</button>
     </header>
@@ -152,7 +155,7 @@
       <button role="tab" aria-selected="true"  data-t="actual">Expensa actual</button>
       <button role="tab" aria-selected="false" data-t="historial">Pagos y recibos</button>
       <button role="tab" aria-selected="false" data-t="deudas">Deuda y convenios</button>
-      <button role="tab" aria-selected="false" data-t="fondos">Fondos del consorcio</button>
+      <button role="tab" aria-selected="false" data-t="fondos">Movimiento de fondos</button>
       <button role="tab" aria-selected="false" data-t="facturas">Facturas</button>
       <button role="tab" aria-selected="false" data-t="reclamos">Reclamos</button>
     </nav>
@@ -399,6 +402,7 @@
       c.appendChild(row("Deudas y convenios cobrados", $$(f.deudas_convenios)));
       if (Number(f.otros_ingresos)>0) c.appendChild(row("Otros ingresos", $$(f.otros_ingresos)));
       entradas = (+f.saldo_inicial||0)+ordNetas+reserva+(+f.deudas_convenios||0)+(+f.otros_ingresos||0);
+      c.appendChild(row("Total entradas", $$(entradas), "total"));
     } else c.appendChild(vacio("Sin datos de entradas para este período."));
     nodo.appendChild(c);
 
@@ -588,7 +592,8 @@
     datos = d; tab = "actual"; periodoFondo = null;
     $("#login").hidden = true; $("#panel").hidden = false;
     $("#quien").textContent = d.nombre;
-    $("#donde").textContent = d.consorcio + " · Unidad " + d.unidad;
+    $("#donde-cons").textContent = d.consorcio;
+    $("#donde-uni").textContent = "Unidad " + d.unidad;
     $("#demo").hidden = !DEMO;
     irTab("actual");
     window.scrollTo(0,0);
